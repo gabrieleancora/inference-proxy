@@ -1,0 +1,13 @@
+services:
+  proxy:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "443:8443"
+    environment:
+      TLS_CERT: /certs/fullchain.pem
+      TLS_KEY: /certs/privkey.pem
+      SPARK_A_TOKEN: ${SPARK_A_TOKEN:-}
+    volumes:
+      - ./config:/app/config:ro
+      - ./certs:/certs:ro
