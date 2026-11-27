@@ -47,7 +47,7 @@ curl -N https://spark-b.lan/assistente/v1/chat/completions \
   -d '{"messages":[{"role":"user","content":"Ciao!"}],"stream":true}'
 ```
 
-Il percorso determina il modello. Il proxy inserisce o sostituisce il campo JSON `model` con l'ID reale. Per un client OpenAI usare come base URL `https://spark-b.lan/assistente/v1`. Un client che richiede obbligatoriamente una chiave può ricevere una stringa segnaposto. `GET /assistente/v1/models` restituisce l'ID associato all'alias.
+Il percorso determina il modello. Il proxy inserisce o sostituisce il campo JSON `model` con l'ID reale. Per un client OpenAI usare come base URL `https://spark-b.lan/assistente/v1`. Se il client invia un'intestazione `Authorization`, il proxy la inoltra al backend; altrimenti usa l'eventuale token configurato per il backend. Se nessuno dei due è presente, non invia l'intestazione. Il backend decide se autorizzare la richiesta e la sua risposta, inclusi eventuali errori, viene inoltrata al client. `GET /assistente/v1/models` restituisce l'ID associato all'alias.
 
 | Backend | Endpoint POST JSON sotto il percorso del modello |
 | --- | --- |
@@ -62,4 +62,4 @@ Il Compose fornito espone HTTPS sulla porta 443. Per ricaricare un certificato s
 
 L'accesso al gateway è aperto ai client che raggiungono la sua porta. Usarlo sulla LAN prevista e limitare le porte dei backend ai due Spark con le regole di rete locali. Per proteggere anche il tratto proxy-backend impostare una URL HTTPS e, se serve, configurare la CA del backend nel container.
 
-Per un backend con token Bearer, specificare `token_env = "SPARK_A_TOKEN"` nella sua sezione e impostare `SPARK_A_TOKEN` nell'ambiente Compose o nel file `.env` locale prima dell'avvio. Per altre variabili aggiungere il relativo passaggio in `compose.yaml`. Dopo modifiche alle variabili ricreare il container con `docker compose up -d`. Il proxy usa il token del backend sia per la scoperta sia per l'inferenza.
+Per un backend con token Bearer, specificare `token_env = "SPARK_A_TOKEN"` nella sua sezione e impostare `SPARK_A_TOKEN` nell'ambiente Compose o nel file `.env` locale prima dell'avvio. Per altre variabili aggiungere il relativo passaggio in `compose.yaml`. Dopo modifiche alle variabili ricreare il container con `docker compose up -d`. Il proxy usa il token configurato per la scoperta e, per l'inferenza, solo quando il client non invia `Authorization`.

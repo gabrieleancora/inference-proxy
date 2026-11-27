@@ -164,6 +164,8 @@ class Catalog:
         except (ValueError, UnicodeError):
             raise web.HTTPBadRequest(text="Serve un oggetto JSON valido")
         headers = auth(node)
+        if "Authorization" in request.headers:
+            headers["Authorization"] = request.headers["Authorization"]
         headers["Content-Type"] = "application/json"
         headers["Accept"] = request.headers.get("Accept", "*/*")
         try:
